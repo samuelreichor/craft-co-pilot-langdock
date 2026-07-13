@@ -42,8 +42,11 @@ class LangdockAnthropicProvider implements ProviderInterface
 
     public function getAvailableModels(): array
     {
-        return LangdockConfig::filterAndNormalizeModels(
-            LangdockConfig::fetchAllModels(),
+        return LangdockConfig::filterModels(
+            LangdockConfig::fetchModels(
+                $this->getBaseUrl() . '/models',
+                ['anthropic-version' => self::API_VERSION],
+            ),
             ['claude-'],
         );
     }
@@ -104,7 +107,7 @@ class LangdockAnthropicProvider implements ProviderInterface
             return AIResponse::error('Langdock API key not configured.');
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = [
             'model' => $model,
             'max_tokens' => 16384,
@@ -135,7 +138,7 @@ class LangdockAnthropicProvider implements ProviderInterface
             return;
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = [
             'model' => $model,
             'max_tokens' => 4096,

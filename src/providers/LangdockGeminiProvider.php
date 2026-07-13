@@ -40,8 +40,8 @@ class LangdockGeminiProvider implements ProviderInterface
 
     public function getAvailableModels(): array
     {
-        return LangdockConfig::filterAndNormalizeModels(
-            LangdockConfig::fetchAllModels(),
+        return LangdockConfig::filterModels(
+            LangdockConfig::fetchModels(rtrim($this->getEndpointBase(), '/')),
             ['gemini-'],
         );
     }
@@ -114,7 +114,7 @@ class LangdockGeminiProvider implements ProviderInterface
             return AIResponse::error('Langdock API key not configured.');
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = $this->buildPayload($systemPrompt, $messages, $tools);
 
         Logger::info("Langdock Gemini request: model={$model}");
@@ -135,7 +135,7 @@ class LangdockGeminiProvider implements ProviderInterface
             return;
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = $this->buildPayload($systemPrompt, $messages, $tools);
 
         Logger::info("Langdock Gemini stream request: model={$model}");

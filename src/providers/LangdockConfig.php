@@ -6,6 +6,7 @@ use Craft;
 use craft\helpers\App;
 use samuelreichor\coPilot\CoPilot;
 use samuelreichor\coPilot\helpers\Logger;
+use yii\caching\TagDependency;
 
 /**
  * Shared configuration for all Langdock providers.
@@ -13,8 +14,8 @@ use samuelreichor\coPilot\helpers\Logger;
  */
 final class LangdockConfig
 {
-    private const AGENT_MODELS_URL = 'https://api.langdock.com/agent/v1/models';
     private const MODELS_CACHE_KEY = 'coPilotLangdock.models';
+    private const MODELS_CACHE_TAG = 'coPilotLangdock.models';
     private const MODELS_CACHE_DURATION = 86400;
     private const CONFIG_KEY = '_langdock';
 
@@ -81,91 +82,83 @@ final class LangdockConfig
 
     public static function invalidateModelCache(): void
     {
-        Craft::$app->getCache()->delete(self::MODELS_CACHE_KEY);
+        TagDependency::invalidate(Craft::$app->getCache(), self::MODELS_CACHE_TAG);
     }
 
     /**
-     * Fetches all available model IDs from the Langdock workspace (Agent API).
-     *
-     * @return array<int, string>
-     */
-    public static function fetchAllModels(): array
-    {
-        $cache = Craft::$app->getCache();
-        $cached = $cache->get(self::MODELS_CACHE_KEY);
-
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        $models = self::fetchModels(self::AGENT_MODELS_URL);
-        if (!empty($models)) {
-            $cache->set(self::MODELS_CACHE_KEY, $models, self::MODELS_CACHE_DURATION);
-        }
-
-        return $models;
-    }
-
-    /**
-     * Filters models by prefix and normalizes IDs (@ → -).
+     * Filters models to those matching the given prefixes.
+     * Falls back to the unfiltered list when nothing matches, so an
+     * unexpected naming scheme never produces an empty dropdown.
      *
      * @param array<int, string> $models
      * @param array<int, string> $prefixes
      * @return array<int, string>
      */
-    public static function filterAndNormalizeModels(array $models, array $prefixes): array
+    public static function filterModels(array $models, array $prefixes): array
     {
         $result = [];
         foreach ($models as $model) {
             foreach ($prefixes as $prefix) {
                 if (str_starts_with($model, $prefix)) {
-                    $result[] = self::normalizeModelId($model);
+                    $result[] = $model;
                     break;
                 }
             }
         }
 
-        return $result;
+        return $result ?: $models;
     }
 
     /**
-     * Fetches available model IDs from a Langdock models endpoint.
+     * Fetches available model IDs from a Langdock completion gateway models
+     * endpoint (e.g. https://api.langdock.com/openai/eu/v1/models). Results
+     * are cached per URL, so region changes are picked up automatically.
      *
+     * @param array<string, string> $headers extra request headers (e.g. anthropic-version)
      * @return array<int, string>
      */
-    public static function fetchModels(string $modelsUrl): array
+    public static function fetchModels(string $modelsUrl, array $headers = []): array
     {
         $apiKey = self::getApiKey();
         if (!$apiKey) {
             return [];
         }
 
+        $cache = Craft::$app->getCache();
+        $cacheKey = [self::MODELS_CACHE_KEY, $modelsUrl];
+        $cached = $cache->get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         try {
             $client = Craft::createGuzzleClient();
             $response = $client->get($modelsUrl, [
-                'headers' => [
+                'headers' => $headers + [
                     'Authorization' => "Bearer {$apiKey}",
                 ],
                 'timeout' => 10,
             ]);
 
             $data = json_decode($response->getBody()->getContents(), true);
-
-            return self::parseModelsResponse($data);
+            $models = self::parseModelsResponse($data);
         } catch (\Throwable $e) {
             Logger::warning('Langdock: failed to fetch models from ' . $modelsUrl . ': ' . $e->getMessage());
 
             return [];
         }
-    }
 
-    /**
-     * Normalizes a model ID from the Agent API format.
-     * Converts @ to - (e.g. claude-opus-4-6@default → claude-opus-4-6-default).
-     */
-    public static function normalizeModelId(string $model): string
-    {
-        return str_replace('@', '-', $model);
+        if (!empty($models)) {
+            $cache->set(
+                $cacheKey,
+                $models,
+                self::MODELS_CACHE_DURATION,
+                new TagDependency(['tags' => self::MODELS_CACHE_TAG]),
+            );
+        }
+
+        return $models;
     }
 
     /**

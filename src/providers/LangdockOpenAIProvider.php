@@ -2,7 +2,6 @@
 
 namespace samuelreichor\coPilotLangdock\providers;
 
-use Craft;
 use samuelreichor\coPilot\helpers\HttpClientFactory;
 use samuelreichor\coPilot\helpers\Logger;
 use samuelreichor\coPilot\helpers\StreamHelper;
@@ -41,8 +40,8 @@ class LangdockOpenAIProvider implements ProviderInterface
 
     public function getAvailableModels(): array
     {
-        return LangdockConfig::filterAndNormalizeModels(
-            LangdockConfig::fetchAllModels(),
+        return LangdockConfig::filterModels(
+            LangdockConfig::fetchModels($this->getBaseUrl() . '/models'),
             ['gpt-', 'o1', 'o3', 'o4'],
         );
     }
@@ -116,7 +115,7 @@ class LangdockOpenAIProvider implements ProviderInterface
             return AIResponse::error('Langdock API key not configured.');
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = [
             'model' => $model,
             'messages' => $this->formatMessages($systemPrompt, $messages),
@@ -145,7 +144,7 @@ class LangdockOpenAIProvider implements ProviderInterface
             return;
         }
 
-        $model = LangdockConfig::normalizeModelId($model ?? $this->model);
+        $model = $model ?? $this->model;
         $payload = [
             'model' => $model,
             'messages' => $this->formatMessages($systemPrompt, $messages),
