@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f2dafd7f15a34b99878a513ad1c90f73",
+    "content-hash": "cce9fdcc29bde937535ad4cb49743ae4",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -3899,16 +3899,16 @@
         },
         {
             "name": "samuelreichor/craft-co-pilot",
-            "version": "0.0.0-RC8",
+            "version": "1.0.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/samuelreichor/craft-coPilot.git",
-                "reference": "43ca208a1fba2f644e91868351d7502ee5dcf79e"
+                "url": "https://github.com/samuelreichor/craft-co-pilot.git",
+                "reference": "f9a8eb3a472c8773ac8a2681ce456e05053dc0ef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/samuelreichor/craft-coPilot/zipball/43ca208a1fba2f644e91868351d7502ee5dcf79e",
-                "reference": "43ca208a1fba2f644e91868351d7502ee5dcf79e",
+                "url": "https://api.github.com/repos/samuelreichor/craft-co-pilot/zipball/f9a8eb3a472c8773ac8a2681ce456e05053dc0ef",
+                "reference": "f9a8eb3a472c8773ac8a2681ce456e05053dc0ef",
                 "shasum": ""
             },
             "require": {
@@ -3923,11 +3923,11 @@
             },
             "type": "craft-plugin",
             "extra": {
-                "name": "coPilot",
+                "name": "CoPilot",
                 "class": "samuelreichor\\coPilot\\CoPilot",
                 "handle": "co-pilot",
                 "developer": "Samuel Reichör",
-                "documentationUrl": "https://github.com/samuelreichor/craft-co-pilot"
+                "documentationUrl": "https://samuelreichor.at/libraries/craft-co-pilot"
             },
             "autoload": {
                 "psr-4": {
@@ -3946,7 +3946,7 @@
                 "rss": "https://github.com/samuelreichor/craft-co-pilot/releases.atom",
                 "source": "https://github.com/samuelreichor/craft-co-pilot"
             },
-            "time": "2026-03-22T17:32:07+00:00"
+            "time": "2026-05-22T12:16:19+00:00"
         },
         {
             "name": "seld/cli-prompt",
